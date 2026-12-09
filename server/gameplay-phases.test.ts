@@ -16,8 +16,7 @@ function duck(hp = 6, atk = 2): GameCard {
 	return card;
 }
 
-function breadson(): GameCard { return structuredClone(cardByName("Breadson 1")); }
-
+function breadson() { return structuredClone(cardByName("Breadson 1")); }
 function repair(): GameCard {
 	return structuredClone(cardByName("Light Repair 1"));
 }

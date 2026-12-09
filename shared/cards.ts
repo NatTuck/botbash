@@ -47,6 +47,13 @@ const mmmSahur: Omit<Card, "name"> = {
 	hp: { current: 6, max: 6 },
 	status: [],
 };
+const Bits: Omit<Card, "name"> = {
+	type: "action",
+	atk: 0,
+	hp: { current: 0, max: 0 },
+	status: [],
+	effect: { kind: "damage", amount: 1 },
+};
 const mspaint: Omit<Card, "name"> = {
 	type: "bot",
 	atk: 1,
@@ -67,6 +74,7 @@ export const cards: Card[] = [
 	...range(12).map((n) => ({ ...duck, name: `Robot Duck ${n}` })),
 	...range(20).map((n) => ({ ...repair, name: `Light Repair ${n}` })),
 	...range(20).map((n) => ({ ...zap, name: `Zap ${n}` })),
+	...range(15).map((n) => ({ ...Bits, name: `Bits ${n}` })),
 	...range(10).map((n) => ({ ...duckAndRoll, name: `Duck and Roll ${n}` })),
 	...range(2).map((n) => ({ ...breadson, name: `Breadson ${n}` })),
 	...range(4).map((n) => ({ ...mmmSahur, name: `MMM-Sahur ${n}` })), //amount in deck

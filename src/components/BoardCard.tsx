@@ -19,6 +19,8 @@ export function effectLabel(effect: CardEffect): string {
 		case "stun":
 			return "Stun for one combat";
 	}
+
+	return "";
 }
 
 export function CardArt({

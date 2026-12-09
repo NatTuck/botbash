@@ -21,6 +21,7 @@ describe("createDefaultDeck", () => {
 		expect(names.some((name) => name.startsWith("Light Repair"))).toBe(true);
 		expect(names.some((name) => name.startsWith("Zap"))).toBe(true);
 		expect(names.some((name) => name.startsWith("Duck and Roll"))).toBe(true);
+		expect(names.some((name) => name.startsWith("Bits"))).toBe(true);
 	});
 
 	it("returns unique card names across starter and deck", () => {

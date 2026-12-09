@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { cardByName, cards, cardsOfType } from "./cards";
 
 describe("cards", () => {
-	it("has 20 unique robot duck bots and 50 unique actions", () => {
+	it("has 20 unique robot duck bots and 68 unique actions", () => {
 		const bots = cardsOfType("bot");
 		const actions = cardsOfType("action");
 		expect(bots).toHaveLength(20);
-		expect(actions).toHaveLength(53);
+		expect(actions).toHaveLength(68);
 		expect(new Set(cards.map((c) => c.name)).size).toBe(cards.length);
 	});
 

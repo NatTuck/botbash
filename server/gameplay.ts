@@ -238,7 +238,7 @@ export function resolveCombat(game: Game): "over" | "continue" {
 					status.turnsRemaining > 0,
 			);
 			if (isStunned) continue;
-			
+
 			if (bot.name.includes("Breadson")) {
 				const target1 = opp.board[0];
 				const target2 = opp.board[2];
