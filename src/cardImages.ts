@@ -7,6 +7,11 @@ const MAP: Record<string, string> = {
 	"Light Repair": "/images/light_repair.jpg",
 	"Zap": "/images/zap.jpg",
 	"Bits": "/images/8_bits_card.jpg",
+	"Duck and Roll": "/images/duck_and_roll.jpg",
+	"Breadson": "/images/breadson.png",
+	"MMM-Sahur": "/images/MMM-Sahur.jpg",
+	"MS Paint Duck": "/images/MS Paint Duck.png",
+	EMP: "/images/emp.png",
 };
 
 /** Maps a card name to its image URL, if one exists. */

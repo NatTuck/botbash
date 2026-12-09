@@ -112,7 +112,16 @@ function FlyingCard({
 	const from = sourcePoint(event, viewer);
 	const to = targetPoint(event, viewer);
 	const isAction = event.kind === "action";
-	const amount = event.card.effect?.amount ?? 0;
+	const effect = event.card.effect;
+	let label = "";
+	if (effect?.kind === "stun") {
+		label = "STUNNED";
+	} else if (effect?.kind === "destroy") {
+		label = "DESTROY";
+	} else if (effect) {
+		const sign = effect.kind === "damage" ? "-" : "+";
+		label = `${sign}${effect.amount}`;
+	}
 
 	// The whole timeline lives in ONE spring (fly, then the action flash), so
 	// nothing calls setState mid-animation and re-renders can't restart it.
@@ -197,7 +206,7 @@ function FlyingCard({
 						y={props.labelY}
 						width={CARD_W}
 						align="center"
-						text={`+${amount}`}
+						text={label}
 						fontSize={22}
 						fontFamily="Orbitron, sans-serif"
 						fontStyle="bold"

@@ -1,5 +1,6 @@
 import { cardsOfType } from "../shared/cards";
 import type {
+	CardStatus,
 	Game,
 	GameCard,
 	GameEvent,
@@ -127,8 +128,10 @@ export function validateSubmission(
 	if (!card) return "no card at that index";
 	if (!isAction(card)) return "must play a non-bot card";
 	if (!card.effect) return "card has no effect";
-	const boardOwner = game.players.find((p) => p.name === choice.board);
+		const boardOwner = game.players.find((p) => p.name === choice.board);
 	if (!boardOwner) return "bad target board";
+	if (card.effect.kind === "stun" && boardOwner === player)
+		return "must target an enemy bot";
 	if (choice.slot < 0 || choice.slot > 2) return "bad slot";
 	if (!boardOwner.board[choice.slot]) return "no bot to target";
 	return null;
@@ -164,9 +167,18 @@ function resolveScrapHands(game: Game): void {
 
 function applyEffect(
 	effect: NonNullable<GameCard["effect"]>,
+	game: Game,
 	boardOwner: GamePlayer,
 	slot: number,
 ): void {
+	if (effect.kind === "destroy") {
+		const bot = boardOwner.board[slot];
+		if (bot) {
+			game.scrapPile.push(bot);
+			boardOwner.board[slot] = null;
+		}
+		return;
+	}
 	const bot = boardOwner.board[slot];
 	if (!bot) return;
 	if (effect.kind === "repair") {
@@ -174,6 +186,13 @@ function applyEffect(
 	}
 	if (effect.kind === "damage") {
 		bot.hp.current = Math.max(0, bot.hp.current - effect.amount);
+	}
+	if (effect.kind === "stun") {
+		bot.status.push({
+			kind: "temporary",
+			name: "stunned",
+			turnsRemaining: 1,
+		});
 	}
 }
 
@@ -185,7 +204,7 @@ export function resolveAction(game: Game, events: GameEvent[]): void {
 		if (sub?.kind !== "action") continue;
 		const [card] = player.hand.splice(sub.handIndex, 1);
 		const boardOwner = game.players.find((p) => p.name === sub.board) ?? player;
-		if (card.effect) applyEffect(card.effect, boardOwner, sub.slot);
+		if (card.effect) applyEffect(card.effect, game, boardOwner, sub.slot);
 		game.scrapPile.push(card);
 		events.push({
 			kind: "action",
@@ -211,6 +230,15 @@ export function resolveCombat(game: Game): "over" | "continue" {
 		for (let i = 0; i < 3; i++) {
 			const bot = player.board[i];
 			if (!bot) continue;
+
+			const isStunned = bot.status.some(
+				(status) =>
+					status.kind === "temporary" &&
+					status.name === "stunned" &&
+					status.turnsRemaining > 0,
+			);
+			if (isStunned) continue;
+
 			if (bot.name.includes("Breadson")) {
 				const target1 = opp.board[0];
 				const target2 = opp.board[2];
@@ -229,6 +257,19 @@ export function resolveCombat(game: Game): "over" | "continue" {
 	}
 
 	for (const player of [a, b]) {
+		for (const bot of player.board) {
+			if (!bot) continue;
+
+			bot.status = bot.status.flatMap<CardStatus>((status) => {
+				if (status.kind !== "temporary") return [status];
+				return status.turnsRemaining - 1 > 0
+					? [{ ...status, turnsRemaining: status.turnsRemaining - 1 }]
+					: [];
+			});
+		}
+	}
+
+	for (const player of [a, b]) {
 		for (let i = 0; i < 3; i++) {
 			const slot = player.board[i];
 			if (slot && slot.hp.current <= 0) {
@@ -243,12 +284,18 @@ export function resolveCombat(game: Game): "over" | "continue" {
 			const sides = [0, 2].filter((s) => player.board[s]);
 			if (sides.length) {
 				const s = sides[Math.floor(Math.random() * sides.length)];
-				player.board[1] = player.board[s];
-				player.board[s] = null;
+				[player.board[1], player.board[s]] = [player.board[s], null];
 			}
 		}
 	}
 
+	for (const player of [a, b]) {
+		for (const bot of player.board) {
+			if (bot?.name.startsWith("MMM-Sahur")) {
+				bot.atk += 1;
+			}
+		}
+	}
 	const aBots = a.board.filter(Boolean).length;
 	const bBots = b.board.filter(Boolean).length;
 	if (aBots === 0 && bBots === 0) {
@@ -256,13 +303,8 @@ export function resolveCombat(game: Game): "over" | "continue" {
 		game.phase = "over";
 		return "over";
 	}
-	if (aBots === 0) {
-		game.winner = b.name;
-		game.phase = "over";
-		return "over";
-	}
-	if (bBots === 0) {
-		game.winner = a.name;
+	if (aBots === 0 || bBots === 0) {
+		game.winner = aBots === 0 ? b.name : a.name;
 		game.phase = "over";
 		return "over";
 	}

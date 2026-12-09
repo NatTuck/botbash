@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { cardByName } from "../shared/cards";
-import type { Game, GameCard, GamePlayer, ServerState } from "../shared/types";
+import type {
+	Game,
+	GameCard,
+	GameEvent,
+	GamePlayer,
+	ServerState,
+} from "../shared/types";
 import {
 	beginGame,
 	drawPlayerToFive,
+	resolveAction,
+	resolveCombat,
 	runDrawPhase,
 	seedScrapPile,
 } from "./gameplay";
@@ -49,6 +57,132 @@ function expectGame(game: Game | null): Game {
 	if (!game) throw new Error("expected a game");
 	return game;
 }
+describe("MMM-Sahur special ability", () => {
+	it("increases MMM-Sahur's atk if it survives combat", () => {
+		const game: Game = {
+			id: "test-game",
+			phase: "combat",
+			turn: 1,
+			observers: [],
+			scrapPile: [],
+			submissions: {},
+			winner: null,
+			players: [
+				{
+					name: "p1",
+					starter: {
+						name: "Starter",
+						type: "bot",
+						atk: 1,
+						hp: { current: 1, max: 1 },
+						status: [],
+					},
+					deck: [],
+					hand: [],
+					board: [
+						null, // Slot 0: Empty
+						{
+							// Slot 1: Center
+							name: "MMM-Sahur 0",
+							type: "bot",
+							atk: 1,
+							hp: { current: 3, max: 3 },
+							status: [],
+						},
+						null, // Slot 2: Empty
+					],
+				},
+				{
+					name: "p2",
+					starter: {
+						name: "Starter",
+						type: "bot",
+						atk: 1,
+						hp: { current: 1, max: 1 },
+						status: [],
+					},
+					deck: [],
+					hand: [],
+					board: [
+						null, // Slot 0: Empty
+						{
+							// Slot 1: Center
+							name: "Robot Duck 0",
+							type: "bot",
+							atk: 1,
+							hp: { current: 5, max: 5 },
+							status: [],
+						},
+						null, // Slot 2: Empty
+					],
+				},
+			],
+		};
+
+		// Run the combat resolution
+		resolveCombat(game);
+
+		// Check board[1] because we put the bot in the center slot
+		expect(game.players[0].board[1]?.atk).toBe(2);
+	});
+});
+
+describe("EMP destroy", () => {
+	it("instantly destroys the targeted bot but leaves the rest", () => {
+		const game: Game = {
+			id: "emp",
+			phase: "action",
+			turn: 1,
+			observers: [],
+			scrapPile: [],
+			submissions: {},
+			winner: null,
+			players: [
+				{
+					name: "p1",
+					starter: cardByName("Robot Duck 1"),
+					deck: [],
+					hand: [cardByName("EMP 1")],
+					board: [
+						cardByName("Robot Duck 2"),
+						cardByName("Robot Duck 3"),
+						null,
+					],
+				},
+				{
+					name: "p2",
+					starter: cardByName("Robot Duck 4"),
+					deck: [],
+					hand: [],
+					board: [
+						null,
+						cardByName("MMM-Sahur 1"),
+						cardByName("Breadson 1"),
+					],
+				},
+			],
+		};
+		game.submissions = {
+			p1: { kind: "action", handIndex: 0, board: "p2", slot: 1 },
+		};
+
+		const events: GameEvent[] = [];
+		resolveAction(game, events);
+
+		// Targeted bot is gone; everything else survives.
+		expect(game.players[1].board[1]).toBeNull();
+		expect(game.players[0].board[0]?.name).toBe("Robot Duck 2");
+		expect(game.players[0].board[1]?.name).toBe("Robot Duck 3");
+		expect(game.players[1].board[2]?.name).toBe("Breadson 1");
+		// Destroyed bot + the spent EMP
+		expect(game.scrapPile).toHaveLength(2);
+		expect(events[0]).toMatchObject({
+			kind: "action",
+			player: "p1",
+			card: { name: "EMP 1" },
+		});
+	});
+});
 
 describe("drawPlayerToFive", () => {
 	it("draws from the deck up to a full hand", () => {
