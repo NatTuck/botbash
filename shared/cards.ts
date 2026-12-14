@@ -61,6 +61,13 @@ const mspaint: Omit<Card, "name"> = {
 	status: [],
 };
 
+const Goose: Omit<Card, "name"> = {
+	type: "bot",
+	atk: 3,
+	hp: { current: 12, max: 12 },
+	status: [],
+};
+
 const emp: Omit<Card, "name"> = {
 	type: "action",
 	atk: 0,
@@ -80,6 +87,7 @@ export const cards: Card[] = [
 	...range(4).map((n) => ({ ...mmmSahur, name: `MMM-Sahur ${n}` })), //amount in deck
 	...range(2).map((n) => ({ ...mspaint, name: `MS Paint Duck ${n}` })),
 	...range(3).map((n) => ({ ...emp, name: `EMP ${n}` })),
+	...range(13).map((n) => ({ ...Goose, name: `Mecha Goose ${n}` })),
 ];
 
 /** All card names, unique. */
