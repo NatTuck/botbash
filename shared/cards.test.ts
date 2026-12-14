@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { cardByName, cards, cardsOfType } from "./cards";
 
 describe("cards", () => {
-	it("has 20 unique robot duck bots and 68 unique actions", () => {
+	it("has 33 unique robot duck bots and 68 unique actions", () => {
 		const bots = cardsOfType("bot");
 		const actions = cardsOfType("action");
-		expect(bots).toHaveLength(20);
+		expect(bots).toHaveLength(33);
 		expect(actions).toHaveLength(68);
 		expect(new Set(cards.map((c) => c.name)).size).toBe(cards.length);
 	});
@@ -41,4 +41,13 @@ describe("cards", () => {
 		expect(duckAndRollCards[0].type).toBe("action");
 		expect(duckAndRollCards[0].effect).toEqual({ kind: "stun" });
 	});
+
+	it("gives Mecha Goose its stats", () => {
+		const duck = cardByName("Mecha Goose 1");
+		expect(duck.type).toBe("bot");
+		expect(duck.atk).toBe(3);
+		expect(duck.hp).toEqual({ current: 12, max: 12 });
+		expect(duck.effect).toBeUndefined();
+	});
+
 });
